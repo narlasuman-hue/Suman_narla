@@ -12,6 +12,11 @@ python -m src.cli incidents import samples/sample_incidents.csv
 python -m src.cli incidents report
 ```
 
+## Web page
+
+Open **Recurring Incidents** (`/incidents`) in the web app to import a file, collect failed job
+runs, review issues and record fixes. The commands below do the same from a terminal.
+
 ## Workflow
 
 1. **Load incidents**, again whenever there is new data. An incident that is already stored is
@@ -78,6 +83,7 @@ command yet to merge or split issues.
 | Endpoint | Purpose |
 |---|---|
 | `POST /api/v1/incidents?source=` | Import a JSON list of incidents |
+| `POST /api/v1/incidents/import-file?filename=&source=&date_format=` | Import a CSV or JSON file sent as the request body |
 | `POST /api/v1/incidents/collect-job-failures` | Record failed job runs |
 | `GET /api/v1/incidents/recurring?days=90&min_count=2&service=` | Report |
 | `GET /api/v1/incidents/recurring/{id}` | One issue with its incidents and fixes |

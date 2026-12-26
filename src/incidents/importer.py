@@ -35,26 +35,31 @@ class IncidentImportError(ValueError):
     """A file or row cannot be read as incidents."""
 
 
-def read_file(path: Path) -> List[Dict[str, Any]]:
+def read_file(path: Path) -> List[Any]:
     """Raw rows of a ``.csv`` or ``.json`` export."""
-    raw = path.read_bytes()
+    return parse_export(path.name, path.read_bytes())
+
+
+def parse_export(name: str, raw: bytes) -> List[Any]:
+    """Raw rows of an export's content; the extension of ``name`` gives the format."""
     try:
         content = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         content = raw.decode("cp1252", errors="replace")  # Common for exports made on Windows
 
-    if path.suffix.lower() == ".csv":
+    suffix = Path(name).suffix.lower()
+    if suffix == ".csv":
         return list(csv.DictReader(io.StringIO(content, newline="")))
-    if path.suffix.lower() != ".json":
-        raise IncidentImportError(f"{path.name}: use a .csv or .json file")
+    if suffix != ".json":
+        raise IncidentImportError(f"{name}: use a .csv or .json file")
     try:
         data = json.loads(content)
     except json.JSONDecodeError as e:
-        raise IncidentImportError(f"{path.name}: invalid JSON ({e})") from e
+        raise IncidentImportError(f"{name}: invalid JSON ({e})") from e
     if isinstance(data, dict):
         data = next((data[k] for k in _LIST_KEYS if isinstance(data.get(k), list)), None)
     if not isinstance(data, list):
-        raise IncidentImportError(f"{path.name}: expected a list of incidents")
+        raise IncidentImportError(f"{name}: expected a list of incidents")
     return data
 
 

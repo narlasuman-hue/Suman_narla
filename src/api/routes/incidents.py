@@ -3,15 +3,17 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from src.catalog.database import get_db
 from src.incidents import service
-from src.incidents.importer import to_naive_utc
+from src.incidents.importer import IncidentImportError, parse_export, to_naive_utc
 
 router = APIRouter()
+
+MAX_IMPORT_BYTES = 20 * 1024 * 1024
 
 
 class FixRequest(BaseModel):
@@ -27,6 +29,24 @@ def import_incidents(
 ):
     """Add or update incidents. Field names are matched as for file imports."""
     return service.import_incidents(db, rows, source)
+
+
+@router.post("/incidents/import-file", response_model=dict)
+def import_file(
+    content: bytes = Body(media_type="application/octet-stream"),
+    filename: str = Query(description="Its extension, .csv or .json, gives the format"),
+    source: str = Query("import", min_length=1, max_length=100),
+    date_format: Optional[str] = Query(None, description="strptime format for non-ISO dates"),
+    db: Session = Depends(get_db),
+):
+    """Add or update incidents from an export file sent as the raw request body."""
+    if len(content) > MAX_IMPORT_BYTES:
+        raise HTTPException(status_code=413, detail="File is larger than 20 MB")
+    try:
+        rows = parse_export(filename, content)
+    except IncidentImportError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    return service.import_incidents(db, rows, source, date_format=date_format)
 
 
 @router.post("/incidents/collect-job-failures", response_model=dict)

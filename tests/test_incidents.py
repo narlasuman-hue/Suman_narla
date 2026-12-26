@@ -258,6 +258,22 @@ def test_api_flow(client):
     ).status_code == 404  # fmt: skip
 
 
+def test_api_import_file(client):
+    def upload(name, content, **params):
+        return client.post(
+            "/api/v1/incidents/import-file",
+            params={"filename": name, **params},
+            content=content,
+            headers={"Content-Type": "application/octet-stream"},
+        )
+
+    assert upload("export.CSV", SAMPLE.read_bytes()).json()["created"] == 16
+    result = upload("a.csv", b"id,title,opened\n1,Down,31/01/2026\n", date_format="%d/%m/%Y")
+    assert result.json() == {"created": 1, "updated": 0, "errors": []}
+    assert upload("a.xlsx", b"x").status_code == 400
+    assert upload("a.json", b"{").status_code == 400
+
+
 @pytest.fixture
 def run_cli(tmp_path, monkeypatch):
     engine = create_engine(f"sqlite:///{tmp_path / 'incidents.db'}")

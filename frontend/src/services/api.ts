@@ -653,4 +653,85 @@ export const syncJobLineage = async () => {
   return response.data;
 };
 
+// ============ Recurring Incidents ============
+
+export type IssueStatus = 'open' | 'recurred' | 'verifying' | 'fixed';
+
+export interface RecurringIssue {
+  id: number;
+  title: string;
+  service: string;
+  category: string | null;
+  status: IssueStatus;
+  count: number;
+  worst_severity: number;
+  first_seen: string;
+  last_seen: string;
+  hours_lost: number;
+  incidents_since_fix: number | null;
+  suggestions: string[];
+}
+
+export interface RecurringReport {
+  days: number;
+  incidents: number;
+  previous_incidents: number;
+  repeat_incidents: number;
+  repeat_percent: number;
+  issues: RecurringIssue[];
+}
+
+export interface IssueIncident {
+  source: string;
+  external_id: string;
+  title: string;
+  severity: number;
+  opened_at: string;
+  resolved_at: string | null;
+  root_cause: string | null;
+  resolution: string | null;
+}
+
+export interface RecurringIssueDetail extends RecurringIssue {
+  fixes: { description: string; applied_at: string }[];
+  incidents: IssueIncident[];
+}
+
+export interface IncidentImportResult {
+  created: number;
+  updated: number;
+  errors: string[];
+}
+
+export const getRecurringIncidents = async (days: number) => {
+  const response = await apiClient.get<RecurringReport>('/incidents/recurring', { params: { days } });
+  return response.data;
+};
+
+export const getRecurringIssue = async (id: number) => {
+  const response = await apiClient.get<RecurringIssueDetail>(`/incidents/recurring/${id}`);
+  return response.data;
+};
+
+export const recordIssueFix = async (id: number, description: string, appliedAt?: string) => {
+  const response = await apiClient.post<RecurringIssueDetail>(`/incidents/recurring/${id}/fixes`, {
+    description,
+    applied_at: appliedAt,
+  });
+  return response.data;
+};
+
+export const importIncidentFile = async (file: File, source: string, dateFormat?: string) => {
+  const response = await apiClient.post<IncidentImportResult>('/incidents/import-file', file, {
+    params: { filename: file.name, source, date_format: dateFormat || undefined },
+    headers: { 'Content-Type': 'application/octet-stream' },
+  });
+  return response.data;
+};
+
+export const collectJobFailures = async () => {
+  const response = await apiClient.post<IncidentImportResult>('/incidents/collect-job-failures');
+  return response.data;
+};
+
 export default apiClient;

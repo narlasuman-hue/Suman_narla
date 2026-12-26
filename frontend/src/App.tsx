@@ -5,6 +5,8 @@ import Layout from './components/Layout';
 import JobsPage from './pages/JobsPage';
 import JobDetail from './pages/JobDetail';
 import JobLineagePage from './pages/JobLineagePage';
+import IncidentsPage from './pages/IncidentsPage';
+import IncidentIssueDetail from './pages/IncidentIssueDetail';
 import './styles/globals.css';
 
 /** Old Mainframe job links now open the all-platform job page. */
@@ -25,6 +27,8 @@ const App: React.FC = () => {
           <Route path="/mainframe" element={<Navigate to="/jobs?platform=mainframe" replace />} />
           <Route path="/mainframe/jobs/:id" element={<MainframeJobRedirect />} />
           <Route path="/job-lineage" element={<JobLineagePage />} />
+          <Route path="/incidents" element={<IncidentsPage />} />
+          <Route path="/incidents/:id" element={<IncidentIssueDetail />} />
           <Route path="*" element={<Navigate to="/job-lineage" replace />} />
         </Routes>
       </Layout>

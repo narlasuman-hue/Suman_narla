@@ -1,5 +1,5 @@
 /** The app's navigation: the sidebar items and the header breadcrumb come from here. */
-import { FiClock, FiLayers, FiServer } from 'react-icons/fi';
+import { FiClock, FiLayers, FiRepeat, FiServer } from 'react-icons/fi';
 import { IconType } from 'react-icons';
 
 export interface NavItem {
@@ -26,11 +26,14 @@ export const NAV_ITEMS: NavItem[] = [
     isActive: (path, params) => path === '/job-lineage' && params.get('tab') === 'sla',
   },
   { label: 'Jobs Tracking', href: '/jobs', icon: FiServer, isActive: prefix('/jobs') },
+  { label: 'Recurring Incidents', href: '/incidents', icon: FiRepeat, isActive: prefix('/incidents') },
 ];
 
 /** Breadcrumb for the current page, e.g. ["Lineage Tracking"] or ["Jobs Tracking", "Job"]. */
 export const breadcrumb = (path: string, params: URLSearchParams): string[] => {
   const item = NAV_ITEMS.find((i) => i.isActive(path, params));
   if (!item) return [];
-  return path.startsWith('/jobs/') ? [item.label, 'Job'] : [item.label];
+  if (path.startsWith('/jobs/')) return [item.label, 'Job'];
+  if (path.startsWith('/incidents/')) return [item.label, 'Issue'];
+  return [item.label];
 };
