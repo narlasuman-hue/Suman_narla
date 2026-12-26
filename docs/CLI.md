@@ -42,6 +42,16 @@ Example:
 python -m src.cli sync --no-stats
 ```
 
+### Recurring Incidents
+
+```bash
+python -m src.cli incidents import export.csv
+python -m src.cli incidents report
+```
+
+Finds repeated incidents, suggests permanent fixes and checks that they hold.
+See [Recurring Incidents](INCIDENTS.md).
+
 ### Reporting
 
 #### Get Catalog Summary

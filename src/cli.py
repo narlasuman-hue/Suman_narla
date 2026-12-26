@@ -17,6 +17,7 @@ from src.catalog.utils import (
 from src.connectors.teradata import TeradataConnector
 from src.connectors.mainframe import MockMainframeConnector
 from src.catalog.services.mainframe_sync import create_mainframe_sync_service
+from src.incidents.cli import incidents
 
 # Configure logging
 logging.basicConfig(
@@ -30,6 +31,9 @@ logger = logging.getLogger(__name__)
 def cli():
     """Database Metadata Catalog CLI."""
     pass
+
+
+cli.add_command(incidents)
 
 
 @cli.command()

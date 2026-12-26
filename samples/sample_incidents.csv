@@ -1,0 +1,17 @@
+Number,Short description,Configuration item,Priority,Opened,Resolved,Cause,Close notes
+INC1001,Disk full on etl-01 /var/log at 95%,etl-server,2 - High,2026-10-05 02:14,2026-10-05 03:20,,Deleted old logs
+INC1002,Checkout API returning HTTP 500 errors,checkout-api,1 - Critical,2026-10-08 14:02,2026-10-08 15:10,Connection pool too small,Restarted service
+INC1003,Disk full on etl-02 /var/log at 97%,etl-server,2 - High,2026-10-19 02:31,2026-10-19 03:15,Log rotation disabled,Cleared logs manually
+INC1004,High CPU usage on report-01,reporting,4 - Low,2026-10-21 09:12,2026-10-21 09:17,,Self-resolved
+INC1005,TLS certificate expired for partner gateway,partner-gateway,1 - Critical,2026-10-23 00:05,2026-10-23 04:40,No renewal reminder,Renewed certificate
+INC1006,High CPU usage on report-02,reporting,4 - Low,2026-10-28 11:40,2026-10-28 11:46,,Self-resolved
+INC1007,Disk full on etl-01 /var/log at 96%,etl-server,2 - High,2026-11-02 02:09,2026-11-02 03:01,Log rotation disabled,Deleted old logs
+INC1008,Checkout API returning HTTP 500 errors,checkout-api,1 - Critical,2026-11-04 19:25,2026-11-04 20:05,Connection pool too small,Restarted service
+INC1009,High CPU usage on report-01,reporting,4 - Low,2026-11-09 16:03,2026-11-09 16:08,,Self-resolved
+INC1010,Checkout API returning HTTP 404 for promo page,checkout-api,3 - Moderate,2026-11-11 10:00,2026-11-11 10:45,Bad link in campaign,Corrected link
+INC1011,Disk full on etl-02 /var/log at 98%,etl-server,2 - High,2026-11-16 02:44,2026-11-16 04:00,Log rotation disabled,Cleared logs manually
+INC1012,High CPU usage on report-01,reporting,4 - Low,2026-11-20 08:51,2026-11-20 08:55,,Self-resolved
+INC1013,High memory usage on report-01,reporting,3 - Moderate,2026-11-24 13:30,2026-11-24 14:10,Large export,Killed the export
+INC1014,Disk full on etl-01 /var/log at 95%,etl-server,2 - High,2026-11-30 02:20,2026-11-30 03:05,,Deleted old logs
+INC1015,High CPU usage on report-02,reporting,4 - Low,2026-12-03 15:22,2026-12-03 15:29,,Self-resolved
+INC1016,Checkout API returning HTTP 500 errors,checkout-api,1 - Critical,2026-12-10 12:47,2026-12-10 13:40,Connection pool too small,Restarted service

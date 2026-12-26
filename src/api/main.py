@@ -81,6 +81,10 @@ app.include_router(platform_jobs.router, prefix="/api/v1", tags=["Platform Jobs"
 from src.api.routes import job_lineage
 app.include_router(job_lineage.router, prefix="/api/v1", tags=["Job Lineage"])
 
+# Recurring incidents, suggested fixes and fix tracking
+from src.api.routes import incidents
+app.include_router(incidents.router, prefix="/api/v1", tags=["Incidents"])
+
 
 if __name__ == "__main__":
     import uvicorn

@@ -14,6 +14,8 @@ This project provides tools and utilities for extracting data from Teradata data
 - **Configurable**: YAML-based configuration for tables and migration parameters
 - **Parallel Processing**: Support for parallel extractions
 - **CLI Interface**: Easy-to-use command-line tools
+- **Recurring Incidents**: Find repeated incidents and failed jobs, suggest permanent fixes and
+  check that they hold (see [docs/INCIDENTS.md](docs/INCIDENTS.md))
 
 ## Quick Start
 

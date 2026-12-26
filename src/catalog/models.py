@@ -1,7 +1,9 @@
 """Database models for the metadata catalog."""
 
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, Float, ForeignKey, Text, Enum
+from sqlalchemy import (
+    Boolean, Column, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+)
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 import enum
@@ -321,3 +323,60 @@ class AssetTag(Base):
 
     def __repr__(self):
         return f"<AssetTag(key={self.tag_key}, value={self.tag_value})>"
+
+
+class RecurringIssue(Base):
+    """A group of incidents on one service that look like the same problem."""
+    __tablename__ = "recurring_issues"
+
+    id = Column(Integer, primary_key=True)
+    title = Column(Text, nullable=False)  # Title of the first incident; others match against it
+    service = Column(Text, nullable=False, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    incidents = relationship("Incident", back_populates="issue", order_by="Incident.opened_at")
+    fixes = relationship(
+        "IssueFix", back_populates="issue", cascade="all, delete-orphan", order_by="IssueFix.id"
+    )
+
+    def __repr__(self):
+        return f"<RecurringIssue(id={self.id}, service={self.service}, title={self.title})>"
+
+
+class Incident(Base):
+    """An incident, alert or failed job run. Times are UTC."""
+    __tablename__ = "incidents"
+    __table_args__ = (UniqueConstraint("source", "external_id"),)
+
+    id = Column(Integer, primary_key=True)
+    source = Column(String(100), nullable=False)  # Ticketing system, or job_run
+    external_id = Column(Text, nullable=False)  # Id in the source system
+    title = Column(Text, nullable=False)
+    description = Column(Text)
+    service = Column(Text, nullable=False)
+    severity = Column(Integer, nullable=False, default=3)  # 1 (critical) to 5
+    opened_at = Column(DateTime, nullable=False, index=True)
+    resolved_at = Column(DateTime)
+    root_cause = Column(Text)
+    resolution = Column(Text)
+    issue_id = Column(Integer, ForeignKey("recurring_issues.id"), nullable=False, index=True)
+
+    issue = relationship("RecurringIssue", back_populates="incidents")
+
+    def __repr__(self):
+        return f"<Incident(source={self.source}, external_id={self.external_id})>"
+
+
+class IssueFix(Base):
+    """A permanent fix applied to a recurring issue, checked against later incidents."""
+    __tablename__ = "issue_fixes"
+
+    id = Column(Integer, primary_key=True)
+    issue_id = Column(Integer, ForeignKey("recurring_issues.id"), nullable=False, index=True)
+    description = Column(Text, nullable=False)
+    applied_at = Column(DateTime, nullable=False)
+
+    issue = relationship("RecurringIssue", back_populates="fixes")
+
+    def __repr__(self):
+        return f"<IssueFix(issue_id={self.issue_id}, applied_at={self.applied_at})>"
